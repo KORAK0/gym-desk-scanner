@@ -9,41 +9,33 @@
       --bg: #f1f5f9;
       --card: #ffffff;
       --navy: #0f172a;
+      --indigo: #1e3a8a;
       --blue: #2563eb;
-      --blue-dark: #1d4ed8;
       --cyan: #0284c7;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
-      --green-bg: #dcfce7;
-      --green-text: #166534;
-      --amber-bg: #fef3c7;
-      --amber-text: #92400e;
-      --purple-bg: #f3e8ff;
-      --purple-text: #6b21a8;
-      --red-bg: #fee2e2;
-      --red-text: #991b1b;
     }
 
-    * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
 
-    /* Login Overlay */
+    /* Login Screen */
     .login-screen {
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0369a1 100%);
+      background: radial-gradient(circle at top right, #0284c7 0%, #1e3a8a 45%, #0f172a 100%);
       padding: 16px;
     }
     .login-box {
       width: 100%;
-      max-width: 380px;
+      max-width: 390px;
       background: #ffffff;
-      border-radius: 14px;
-      padding: 28px 24px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      border-radius: 18px;
+      padding: 32px 26px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.35);
       text-align: center;
     }
     .login-badge {
@@ -51,121 +43,122 @@
       background: #eff6ff;
       color: #1d4ed8;
       font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
+      font-weight: 800;
+      padding: 5px 12px;
       border-radius: 999px;
-      margin-bottom: 10px;
-      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+      letter-spacing: 0.7px;
     }
-    .login-box h1 { margin: 0 0 6px; font-size: 20px; color: var(--navy); }
-    .login-box p { margin: 0 0 18px; font-size: 13px; color: var(--muted); }
+    .login-box h1 { margin: 0 0 6px; font-size: 22px; color: var(--navy); }
+    .login-box p { margin: 0 0 20px; font-size: 13px; color: var(--muted); }
     .login-box input {
       width: 100%;
-      padding: 11px 12px;
+      padding: 12px 14px;
       border: 1.5px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 14px;
-      margin-bottom: 12px;
+      border-radius: 10px;
+      font-size: 15px;
+      margin-bottom: 14px;
       text-align: center;
-      letter-spacing: 2px;
+      letter-spacing: 3px;
+      outline: none;
     }
+    .login-box input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
     .login-box button {
       width: 100%;
-      padding: 11px;
+      padding: 12px;
       background: linear-gradient(135deg, #2563eb, #0284c7);
       color: #fff;
       border: none;
-      border-radius: 8px;
+      border-radius: 10px;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
     }
-    .login-err { color: #dc2626; font-size: 12px; margin-top: 8px; display: none; }
+    .login-err { color: #dc2626; font-size: 12.5px; margin-top: 10px; display: none; }
 
-    /* Top Navbar */
+    /* Navbar */
     .navbar {
-      background: linear-gradient(120deg, #0f172a 0%, #1e3a8a 65%, #0369a1 100%);
+      background: linear-gradient(120deg, #0f172a 0%, #1e3a8a 60%, #0369a1 100%);
       color: #ffffff;
-      padding: 16px 24px;
+      padding: 18px 26px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.15);
     }
-    .brand h2 { margin: 0; font-size: 19px; font-weight: 700; }
-    .brand-sub { display: flex; align-items: center; gap: 10px; margin-top: 4px; font-size: 12px; color: #bae6fd; }
+    .brand h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: 0.2px; }
+    .brand-sub { display: flex; align-items: center; gap: 10px; margin-top: 5px; font-size: 12px; color: #bae6fd; }
     .live-pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      background: rgba(34, 197, 94, 0.2);
+      gap: 6px;
+      background: rgba(34, 197, 94, 0.18);
       border: 1px solid rgba(74, 222, 128, 0.45);
       color: #bbf7d0;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 600;
     }
-    .live-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #4ade80;
-    }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; }
     .nav-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn {
-      padding: 8px 13px;
-      border-radius: 7px;
+      padding: 9px 14px;
+      border-radius: 8px;
       font-size: 12.5px;
       font-weight: 600;
       border: none;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       text-decoration: none;
+      transition: all 0.15s ease;
     }
-    .btn-light { background: rgba(255, 255, 255, 0.14); color: #ffffff; border: 1px solid rgba(255,255,255,0.25); }
+    .btn-light { background: rgba(255, 255, 255, 0.14); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.25); }
     .btn-light:hover { background: rgba(255, 255, 255, 0.24); }
-    .btn-primary { background: #38bdf8; color: #0f172a; }
+    .btn-primary { background: #38bdf8; color: #0f172a; font-weight: 700; }
     .btn-primary:hover { background: #7dd3fc; }
 
-    /* Toast Notification */
+    /* Toast */
     .toast {
       position: fixed;
-      bottom: 20px;
-      right: 20px;
+      bottom: 22px;
+      right: 22px;
       background: #0f172a;
       color: #ffffff;
       border-left: 4px solid #38bdf8;
-      padding: 12px 16px;
-      border-radius: 8px;
+      padding: 12px 18px;
+      border-radius: 10px;
       font-size: 13px;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
       display: none;
       z-index: 60;
     }
 
-    /* Main Container */
-    .container { max-width: 1220px; margin: 22px auto; padding: 0 18px; }
+    /* Container */
+    .container { max-width: 1240px; margin: 24px auto; padding: 0 18px; }
 
-    /* KPI Stats */
+    /* KPI Cards */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 14px;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
     .stat-card {
       background: var(--card);
-      border-radius: 12px;
-      padding: 16px 18px;
+      border-radius: 14px;
+      padding: 17px 18px;
       border: 1px solid var(--border);
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
       position: relative;
       overflow: hidden;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06); }
     .stat-card::before {
       content: "";
       position: absolute;
@@ -173,15 +166,15 @@
       width: 4px;
       background: var(--accent, #2563eb);
     }
-    .stat-label { font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
-    .stat-value { font-size: 23px; font-weight: 800; margin-top: 6px; color: var(--navy); }
+    .stat-label { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .stat-value { font-size: 25px; font-weight: 800; margin-top: 6px; color: var(--navy); }
     .stat-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
 
-    /* Controls Bar */
+    /* Toolbar */
     .toolbar {
       background: var(--card);
       padding: 14px 16px;
-      border-radius: 12px;
+      border-radius: 14px;
       border: 1px solid var(--border);
       display: flex;
       flex-wrap: wrap;
@@ -189,18 +182,21 @@
       align-items: center;
       gap: 12px;
       margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.02);
     }
-    .search-box { flex: 1; min-width: 230px; }
+    .search-box { flex: 1; min-width: 240px; }
     .search-box input {
       width: 100%;
-      padding: 9px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
+      padding: 10px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
       font-size: 13px;
+      outline: none;
     }
+    .search-box input:focus { border-color: #2563eb; }
     .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
     .pill {
-      padding: 7px 12px;
+      padding: 7px 13px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
@@ -208,67 +204,98 @@
       background: #f8fafc;
       color: #334155;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
-    .pill.active {
-      background: #1e3a8a;
-      color: #ffffff;
-      border-color: #1e3a8a;
-    }
+    .pill:hover { background: #eff6ff; border-color: #93c5fd; }
+    .pill.active { background: #1e3a8a; color: #ffffff; border-color: #1e3a8a; }
 
     /* Table */
     .table-card {
       background: var(--card);
-      border-radius: 12px;
+      border-radius: 14px;
       border: 1px solid var(--border);
       overflow-x: auto;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
     }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 820px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 850px; }
     th {
       background: #f8fafc;
-      color: #334155;
+      color: #475569;
       font-weight: 700;
       text-align: left;
-      padding: 12px 14px;
+      padding: 13px 15px;
       border-bottom: 1px solid var(--border);
-      font-size: 12px;
+      font-size: 11.5px;
       text-transform: uppercase;
+      letter-spacing: 0.4px;
     }
-    td { padding: 12px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    td { padding: 13px 15px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
     tr:hover td { background: #f8fafc; }
 
-    .badge {
+    .member-cell { display: flex; align-items: center; gap: 11px; }
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .plan-chip {
       display: inline-block;
       padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
     }
-    .badge-active { background: var(--green-bg); color: var(--green-text); }
-    .badge-pending { background: var(--purple-bg); color: var(--purple-text); }
-    .badge-soon { background: var(--amber-bg); color: var(--amber-text); }
-    .badge-expired { background: var(--red-bg); color: var(--red-text); }
+    .badge::before { content: "●"; font-size: 8px; }
+    .badge-active { background: #dcfce7; color: #166534; }
+    .badge-pending { background: #f3e8ff; color: #6b21a8; }
+    .badge-soon { background: #fef3c7; color: #92400e; }
+    .badge-expired { background: #fee2e2; color: #991b1b; }
 
+    .action-group { display: flex; gap: 6px; align-items: center; }
     .action-btn {
-      padding: 5px 9px;
-      font-size: 11.5px;
+      padding: 6px 11px;
+      font-size: 12px;
       font-weight: 600;
-      border-radius: 6px;
+      border-radius: 7px;
       border: 1px solid #cbd5e1;
       background: #ffffff;
-      color: #1e3a8a;
+      color: #334155;
       cursor: pointer;
-      margin-right: 4px;
+      transition: all 0.15s ease;
     }
-    .action-btn:hover { background: #eff6ff; border-color: #93c5fd; }
-    .action-btn.renew { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+    .action-btn:hover { background: #f1f5f9; }
+    .action-btn.renew { background: #1e3a8a; color: #ffffff; border-color: #1e3a8a; }
     .action-btn.renew:hover { background: #1d4ed8; }
+    .action-btn.delete { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
+    .action-btn.delete:hover { background: #ffe4e6; border-color: #fda4af; }
 
     /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(2px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -278,22 +305,34 @@
     .modal {
       background: #ffffff;
       width: 100%;
-      max-width: 400px;
-      border-radius: 12px;
-      padding: 20px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      max-width: 420px;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
     }
-    .modal h3 { margin: 0 0 12px; font-size: 17px; color: var(--navy); }
-    .modal label { display: block; font-size: 12px; font-weight: 600; margin-top: 10px; margin-bottom: 4px; color: #334155; }
+    .modal h3 { margin: 0 0 6px; font-size: 18px; color: var(--navy); }
+    .modal-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+    .calc-hint {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      color: #0369a1;
+      font-size: 11.5px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+    .modal label { display: block; font-size: 12px; font-weight: 700; margin-top: 10px; margin-bottom: 4px; color: #334155; }
     .modal input, .modal select {
       width: 100%;
-      padding: 8px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 7px;
-      font-size: 13px;
+      padding: 9px 11px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13.5px;
+      outline: none;
     }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
-    .empty-state { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 13.5px; }
+    .modal input:focus, .modal select:focus { border-color: #2563eb; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+    .empty-state { text-align: center; padding: 38px 16px; color: var(--muted); font-size: 13.5px; }
   </style>
 </head>
 <body>
@@ -387,7 +426,7 @@
               <th>Plan & Shift</th>
               <th>Valid Till</th>
               <th>Status</th>
-              <th>Fee</th>
+              <th>Total Paid</th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -402,26 +441,44 @@
   <!-- Toast -->
   <div id="toastEl" class="toast"></div>
 
-  <!-- Renew Modal -->
+  <!-- Renew / Mark Paid Modal -->
   <div id="renewModal" class="modal-backdrop">
     <div class="modal">
-      <h3>Renew / Mark Paid</h3>
-      <div id="renewMemberInfo" style="font-size:12.5px; color:#475569; margin-bottom:8px;"></div>
-      <label for="renewPlan">Plan Name</label>
+      <h3 id="renewModalTitle">Renew Membership</h3>
+      <div id="renewMemberInfo" class="modal-sub"></div>
+      <div id="renewCalcHint" class="calc-hint"></div>
+
+      <label for="renewPlan">Select Plan (Matches Automation Flow)</label>
       <select id="renewPlan">
-        <option value="Daily">Daily</option>
-        <option value="Weekly">Weekly</option>
-        <option value="Monthly">Monthly</option>
-        <option value="Quarterly">Quarterly</option>
-        <option value="Yearly">Yearly</option>
+        <option value="Daily">Daily (1 Day — ₹199)</option>
+        <option value="Weekly">Weekly (7 Days — ₹799)</option>
+        <option value="Monthly">Monthly (1 Month — ₹1,999)</option>
       </select>
-      <label for="renewExpiry">New Expiry Date</label>
+
+      <label for="renewExpiry">New Expiry Date (Auto-Calculated, Editable)</label>
       <input type="date" id="renewExpiry" />
-      <label for="renewAmount">Fee Received (₹)</label>
+
+      <label for="renewAmount">Fee Amount (₹) (Auto-Set, Editable)</label>
       <input type="number" id="renewAmount" value="1999" min="0" />
+
       <div class="modal-actions">
         <button id="cancelRenewBtn" class="action-btn" type="button">Cancel</button>
         <button id="confirmRenewBtn" class="action-btn renew" type="button">Save & Activate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModal" class="modal-backdrop">
+    <div class="modal">
+      <h3 style="color:#be123c;">Remove Member?</h3>
+      <div id="deleteMemberInfo" class="modal-sub"></div>
+      <div class="calc-hint" style="background:#fff1f2; border-color:#fecdd3; color:#9f1239;">
+        This will permanently remove the member's row from your Google Sheet and Dashboard.
+      </div>
+      <div class="modal-actions">
+        <button id="cancelDeleteBtn" class="action-btn" type="button">Cancel</button>
+        <button id="confirmDeleteBtn" class="action-btn delete" style="background:#be123c; color:#fff; border-color:#be123c;" type="button">Yes, Delete</button>
       </div>
     </div>
   </div>
@@ -433,12 +490,18 @@
       ADMIN_KEY: "GYM2026SECURE",
       DASHBOARD_PIN: "1234",
       SCANNER_URL: "./index.html",
-      AUTO_SYNC_SECONDS: 15
+      AUTO_SYNC_SECONDS: 15,
+      PLAN_PRICES: {
+        Daily: 199,
+        Weekly: 799,
+        Monthly: 1999
+      }
     };
 
     let allMembers = [];
     let currentFilter = "all";
     let selectedMemberForRenew = null;
+    let selectedMemberForDelete = null;
     let autoSyncTimer = null;
     let isFetching = false;
 
@@ -501,26 +564,58 @@
       }
     });
 
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function addPlanDuration(baseDateStr, plan) {
+      const parts = String(baseDateStr || getTodayISO()).split("-").map(Number);
+      const year = parts[0];
+      const month = (parts[1] || 1) - 1;
+      const day = parts[2] || 1;
+      const d = new Date(year, month, day);
+
+      if (plan === "Daily") {
+        d.setDate(d.getDate() + 1);
+      } else if (plan === "Weekly") {
+        d.setDate(d.getDate() + 7);
+      } else {
+        // Monthly: exact next month same date (e.g., 8th -> next month 8th)
+        const targetMonth = d.getMonth() + 1;
+        const origDay = d.getDate();
+        d.setDate(1);
+        d.setMonth(targetMonth);
+        const daysInTargetMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+        d.setDate(Math.min(origDay, daysInTargetMonth));
+      }
+
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${dd}`;
+    }
+
     function getMemberStatus(expiryDateStr, paymentStatusStr) {
       const payStat = String(paymentStatusStr || "").trim().toLowerCase();
 
-      // ১. যদি Sheet-এ Payment_Status "Pending" থাকে, তবে আগে Pending দেখাবে
       if (payStat === "pending" || payStat === "unpaid" || payStat === "created") {
         return { code: "pending", label: "Pending Payment", isPaid: false };
       }
 
-      // ২. যদি Payment_Status সরাসরি "Expired" লেখা থাকে
       if (payStat === "expired") {
         return { code: "expired", label: "Expired", isPaid: true };
       }
 
-      // ৩. এবার Expiry_Date চেক করবে
       if (!expiryDateStr) {
         return { code: "active", label: "Active", isPaid: true };
       }
 
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
+      const todayStr = getTodayISO();
+      const today = new Date(todayStr + "T00:00:00");
       const exp = new Date(expiryDateStr + "T00:00:00");
       if (isNaN(exp)) return { code: "active", label: "Active", isPaid: true };
 
@@ -528,12 +623,6 @@
       if (diffDays < 0) return { code: "expired", label: "Expired", isPaid: true };
       if (diffDays <= 5) return { code: "soon", label: `Expiring (${diffDays}d)`, isPaid: true };
       return { code: "active", label: "Active", isPaid: true };
-    }
-
-    function getOffsetDate(days) {
-      const d = new Date();
-      d.setDate(d.getDate() + days);
-      return d.toISOString().slice(0, 10);
     }
 
     async function fetchMembers(silent = false) {
@@ -611,6 +700,12 @@
         .replace(/"/g, "&quot;");
     }
 
+    function getInitials(name) {
+      const parts = String(name || "M").trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
     function renderTable() {
       const tbody = document.getElementById("membersTbody");
       const query = document.getElementById("searchInput").value.trim().toLowerCase();
@@ -645,22 +740,32 @@
             : st.code === "soon"
             ? "badge-soon"
             : "badge-active";
-        const planShift = [m.plan, m.trainingTime].filter(Boolean).join(" • ");
         const btnLabel = st.code === "pending" ? "Mark Paid" : "Renew";
 
         return `
           <tr>
-            <td><strong>${escapeHtml(m.memberId)}</strong></td>
+            <td><strong>#${escapeHtml(m.memberId)}</strong></td>
             <td>
-              <strong>${escapeHtml(m.name)}</strong><br/>
-              <span style="font-size:12px; color:#64748b;">${escapeHtml(m.phone)}</span>
+              <div class="member-cell">
+                <div class="avatar">${escapeHtml(getInitials(m.name))}</div>
+                <div>
+                  <strong>${escapeHtml(m.name)}</strong><br/>
+                  <span style="font-size:12px; color:#64748b;">${escapeHtml(m.phone)}</span>
+                </div>
+              </div>
             </td>
-            <td>${escapeHtml(planShift || "-")}</td>
-            <td>${escapeHtml(m.expiryDate || "-")}</td>
+            <td>
+              <span class="plan-chip">${escapeHtml(m.plan || "Monthly")}</span>
+              ${m.trainingTime ? `<div style="font-size:11.5px; color:#64748b; margin-top:3px;">${escapeHtml(m.trainingTime)}</div>` : ""}
+            </td>
+            <td><strong>${escapeHtml(m.expiryDate || "-")}</strong></td>
             <td><span class="badge ${badgeClass}">${escapeHtml(st.label)}</span></td>
             <td><strong>₹${(Number(m.amount) || 0).toLocaleString("en-IN")}</strong></td>
             <td>
-              <button class="action-btn renew" type="button" data-renew-id="${escapeHtml(m.memberId)}">${btnLabel}</button>
+              <div class="action-group">
+                <button class="action-btn renew" type="button" data-renew-id="${escapeHtml(m.memberId)}">${btnLabel}</button>
+                <button class="action-btn delete" type="button" data-delete-id="${escapeHtml(m.memberId)}">Delete</button>
+              </div>
             </td>
           </tr>
         `;
@@ -668,22 +773,65 @@
 
       document.querySelectorAll("[data-renew-id]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const id = btn.getAttribute("data-renew-id");
-          openRenewModal(id);
+          openRenewModal(btn.getAttribute("data-renew-id"));
         });
       });
+
+      document.querySelectorAll("[data-delete-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          openDeleteModal(btn.getAttribute("data-delete-id"));
+        });
+      });
+    }
+
+    function normalizePlanName(rawPlan) {
+      const p = String(rawPlan || "").trim().toLowerCase();
+      if (p.includes("daily")) return "Daily";
+      if (p.includes("week")) return "Weekly";
+      return "Monthly";
+    }
+
+    function getRenewalBaseDate(member) {
+      const todayStr = getTodayISO();
+      const st = getMemberStatus(member.expiryDate, member.paymentStatus);
+      // Jodi active ba expiring soon thake (mane current expiry ajke ba future-e), tobe sei expiry date thekei extend hobe
+      if ((st.code === "active" || st.code === "soon") && member.expiryDate && member.expiryDate >= todayStr) {
+        return { baseDate: member.expiryDate, isExtension: true };
+      }
+      // Expired ba Pending hole ajker tarikh theke start hobe
+      return { baseDate: todayStr, isExtension: false };
+    }
+
+    function updateModalFieldsForPlan() {
+      if (!selectedMemberForRenew) return;
+      const plan = document.getElementById("renewPlan").value;
+      const { baseDate, isExtension } = getRenewalBaseDate(selectedMemberForRenew);
+      const calculatedExpiry = addPlanDuration(baseDate, plan);
+      const autoFee = CONFIG.PLAN_PRICES[plan] || 1999;
+
+      document.getElementById("renewExpiry").value = calculatedExpiry;
+      document.getElementById("renewAmount").value = autoFee;
+      document.getElementById("renewCalcHint").textContent = isExtension
+        ? `Extending from current expiry (${baseDate}) → New expiry: ${calculatedExpiry}`
+        : `Starting from today (${baseDate}) → New expiry: ${calculatedExpiry}`;
     }
 
     function openRenewModal(memberId) {
       const m = allMembers.find((item) => String(item.memberId) === String(memberId));
       if (!m) return;
       selectedMemberForRenew = m;
+
       const st = getMemberStatus(m.expiryDate, m.paymentStatus);
-      document.getElementById("renewMemberInfo").textContent = `${m.name} (ID: ${m.memberId}) • Status: ${st.label}`;
-      document.getElementById("renewExpiry").value = m.expiryDate || getOffsetDate(30);
-      document.getElementById("renewAmount").value = st.code === "pending" ? 0 : 1999;
+      document.getElementById("renewModalTitle").textContent = st.code === "pending" ? "Confirm Payment & Activate" : "Renew Membership";
+      document.getElementById("renewMemberInfo").textContent = `${m.name} (ID: #${m.memberId}) • Current Status: ${st.label}`;
+
+      document.getElementById("renewPlan").value = normalizePlanName(m.plan);
+      updateModalFieldsForPlan();
+
       document.getElementById("renewModal").style.display = "flex";
     }
+
+    document.getElementById("renewPlan").addEventListener("change", updateModalFieldsForPlan);
 
     document.getElementById("cancelRenewBtn").addEventListener("click", () => {
       document.getElementById("renewModal").style.display = "none";
@@ -702,7 +850,7 @@
       }
 
       const btn = document.getElementById("confirmRenewBtn");
-      btn.textContent = "Saving...";
+      btn.textContent = "Saving to Sheet...";
       btn.disabled = true;
 
       try {
@@ -712,14 +860,53 @@
         if (json.status === "success") {
           document.getElementById("renewModal").style.display = "none";
           await fetchMembers(true);
-          showToast("Status updated to Paid / Active!");
+          showToast("Saved & synced with Google Sheet!");
         } else {
           alert("Error: " + json.message);
         }
       } catch (e) {
-        alert("Failed to update status.");
+        alert("Failed to update Google Sheet.");
       } finally {
         btn.textContent = "Save & Activate";
+        btn.disabled = false;
+      }
+    });
+
+    // Delete Modal Logic
+    function openDeleteModal(memberId) {
+      const m = allMembers.find((item) => String(item.memberId) === String(memberId));
+      if (!m) return;
+      selectedMemberForDelete = m;
+      document.getElementById("deleteMemberInfo").textContent = `${m.name} (ID: #${m.memberId} • Phone: ${m.phone})`;
+      document.getElementById("deleteModal").style.display = "flex";
+    }
+
+    document.getElementById("cancelDeleteBtn").addEventListener("click", () => {
+      document.getElementById("deleteModal").style.display = "none";
+      selectedMemberForDelete = null;
+    });
+
+    document.getElementById("confirmDeleteBtn").addEventListener("click", async () => {
+      if (!selectedMemberForDelete) return;
+      const btn = document.getElementById("confirmDeleteBtn");
+      btn.textContent = "Deleting...";
+      btn.disabled = true;
+
+      try {
+        const url = `${CONFIG.SCRIPT_URL}?action=deleteMember&key=${encodeURIComponent(CONFIG.ADMIN_KEY)}&memberId=${encodeURIComponent(selectedMemberForDelete.memberId)}`;
+        const res = await fetch(url);
+        const json = await res.json();
+        if (json.status === "success") {
+          document.getElementById("deleteModal").style.display = "none";
+          await fetchMembers(true);
+          showToast("Member removed from Sheet & Dashboard!");
+        } else {
+          alert("Error: " + json.message);
+        }
+      } catch (e) {
+        alert("Failed to delete member. Make sure Apps Script is re-deployed as a New Version.");
+      } finally {
+        btn.textContent = "Yes, Delete";
         btn.disabled = false;
       }
     });
@@ -744,7 +931,7 @@
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `gym_registrations_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `gym_registrations_${getTodayISO()}.csv`;
       a.click();
     });
 
