@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gym Owner Admin Dashboard</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --navy: #0f172a;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --cyan: #0284c7;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green-bg: #dcfce7;
+      --green-text: #166534;
+      --amber-bg: #fef3c7;
+      --amber-text: #92400e;
+      --red-bg: #fee2e2;
+      --red-text: #991b1b;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+
+    /* Login Overlay */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0369a1 100%);
+      padding: 16px;
+    }
+    .login-box {
+      width: 100%;
+      max-width: 380px;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+      text-align: center;
+    }
+    .login-badge {
+      display: inline-block;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+    }
+    .login-box h1 { margin: 0 0 6px; font-size: 20px; color: var(--navy); }
+    .login-box p { margin: 0 0 18px; font-size: 13px; color: var(--muted); }
+    .login-box input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 12px;
+      text-align: center;
+      letter-spacing: 2px;
+    }
+    .login-box button {
+      width: 100%;
+      padding: 11px;
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .login-err { color: #dc2626; font-size: 12px; margin-top: 8px; display: none; }
+
+    /* Top Navbar */
+    .navbar {
+      background: linear-gradient(120deg, #0f172a 0%, #1e3a8a 65%, #0369a1 100%);
+      color: #ffffff;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand h2 { margin: 0; font-size: 19px; font-weight: 700; }
+    .brand span { font-size: 12px; color: #bae6fd; }
+    .nav-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      padding: 8px 13px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-decoration: none;
+    }
+    .btn-light { background: rgba(255, 255, 255, 0.14); color: #ffffff; border: 1px solid rgba(255,255,255,0.25); }
+    .btn-light:hover { background: rgba(255, 255, 255, 0.24); }
+    .btn-primary { background: #38bdf8; color: #0f172a; }
+    .btn-primary:hover { background: #7dd3fc; }
+
+    /* Main Container */
+    .container { max-width: 1220px; margin: 22px auto; padding: 0 18px; }
+
+    /* KPI Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 4px;
+      background: var(--accent, #2563eb);
+    }
+    .stat-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+    .stat-value { font-size: 24px; font-weight: 800; margin-top: 6px; color: var(--navy); }
+    .stat-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+    /* Controls Bar */
+    .toolbar {
+      background: var(--card);
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .search-box { flex: 1; min-width: 230px; }
+    .search-box input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: #1e3a8a;
+      color: #ffffff;
+      border-color: #1e3a8a;
+    }
+
+    /* Table */
+    .table-card {
+      background: var(--card);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 820px; }
+    th {
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 700;
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+    td { padding: 12px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+    tr:hover td { background: #f8fafc; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-active { background: var(--green-bg); color: var(--green-text); }
+    .badge-soon { background: var(--amber-bg); color: var(--amber-text); }
+    .badge-expired { background: var(--red-bg); color: var(--red-text); }
+
+    .action-btn {
+      padding: 5px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e3a8a;
+      cursor: pointer;
+      margin-right: 4px;
+    }
+    .action-btn:hover { background: #eff6ff; border-color: #93c5fd; }
+    .action-btn.renew { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+    .action-btn.renew:hover { background: #1d4ed8; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal {
+      background: #ffffff;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+    }
+    .modal h3 { margin: 0 0 12px; font-size: 17px; color: var(--navy); }
+    .modal label { display: block; font-size: 12px; font-weight: 600; margin-top: 10px; margin-bottom: 4px; color: #334155; }
+    .modal input, .modal select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 13px;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+    .empty-state { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 13.5px; }
+  </style>
+</head>
+<body>
+
+  <!-- Login Screen -->
+  <div id="loginScreen" class="login-screen">
+    <div class="login-box">
+      <div class="login-badge">SMART GYM PORTAL</div>
+      <h1 id="loginGymTitle">Gym Admin Dashboard</h1>
+      <p>Enter your admin passcode to manage members & QR passes</p>
+      <input type="password" id="passcodeInput" placeholder="••••••" />
+      <button id="loginBtn" type="button">Unlock Dashboard</button>
+      <div id="loginErr" class="login-err">Incorrect passcode. Please try again.</div>
+    </div>
+  </div>
+
+  <!-- Main Dashboard -->
+  <div id="appWrap" style="display:none;">
+    <header class="navbar">
+      <div class="brand">
+        <h2 id="navGymTitle">IronPulse Fitness — Admin Dashboard</h2>
+        <span>Live Member Sync • Digital QR Pass & Front-Desk Control</span>
+      </div>
+      <div class="nav-actions">
+        <a id="scannerLinkBtn" href="./scanner.html" target="_blank" class="btn btn-primary">Open Live Scanner</a>
+        <button id="refreshBtn" class="btn btn-light" type="button">Refresh Data</button>
+        <button id="exportCsvBtn" class="btn btn-light" type="button">Export CSV</button>
+        <button id="logoutBtn" class="btn btn-light" type="button">Lock</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- KPI Cards -->
+      <section class="stats-grid">
+        <div class="stat-card" style="--accent:#2563eb;">
+          <div class="stat-label">Total Members</div>
+          <div class="stat-value" id="statTotal">0</div>
+          <div class="stat-sub">Registered in database</div>
+        </div>
+        <div class="stat-card" style="--accent:#16a34a;">
+          <div class="stat-label">Active Passes</div>
+          <div class="stat-value" id="statActive">0</div>
+          <div class="stat-sub">Valid gym access</div>
+        </div>
+        <div class="stat-card" style="--accent:#d97706;">
+          <div class="stat-label">Expiring Soon</div>
+          <div class="stat-value" id="statSoon">0</div>
+          <div class="stat-sub">Within next 5 days</div>
+        </div>
+        <div class="stat-card" style="--accent:#dc2626;">
+          <div class="stat-label">Expired</div>
+          <div class="stat-value" id="statExpired">0</div>
+          <div class="stat-sub">Renewal required</div>
+        </div>
+        <div class="stat-card" style="--accent:#0284c7;">
+          <div class="stat-label">Total Revenue</div>
+          <div class="stat-value" id="statRevenue">₹0</div>
+          <div class="stat-sub">Recorded membership fees</div>
+        </div>
+      </section>
+
+      <!-- Search & Filter -->
+      <section class="toolbar">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Search by Member Name, ID, or Phone number..." />
+        </div>
+        <div class="filter-pills">
+          <button class="pill active" data-filter="all">All</button>
+          <button class="pill" data-filter="active">Active</button>
+          <button class="pill" data-filter="soon">Expiring Soon</button>
+          <button class="pill" data-filter="expired">Expired</button>
+        </div>
+      </section>
+
+      <!-- Member Table -->
+      <section class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Member Details</th>
+              <th>Plan & Shift</th>
+              <th>Valid Till</th>
+              <th>Status</th>
+              <th>Paid</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="membersTbody">
+            <tr><td colspan="7" class="empty-state">Loading member records...</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <!-- Renew Modal -->
+  <div id="renewModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Renew Membership</h3>
+      <div id="renewMemberInfo" style="font-size:12.5px; color:#475569; margin-bottom:8px;"></div>
+      <label for="renewPlan">Plan Name</label>
+      <select id="renewPlan">
+        <option value="Daily">Daily</option>
+        <option value="Weekly">Weekly</option>
+        <option value="Monthly">Monthly</option>
+        <option value="Quarterly">Quarterly</option>
+        <option value="Yearly">Yearly</option>
+      </select>
+      <label for="renewExpiry">New Expiry Date</label>
+      <input type="date" id="renewExpiry" />
+      <label for="renewAmount">Additional Fee Paid (₹)</label>
+      <input type="number" id="renewAmount" value="1999" min="0" />
+      <div class="modal-actions">
+        <button id="cancelRenewBtn" class="action-btn" type="button">Cancel</button>
+        <button id="confirmRenewBtn" class="action-btn renew" type="button">Save Renewal</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      GYM_NAME: "Gym_Registrations",
+      SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzlNPvMb_eQvOG3dh2X897c3HUlQABUTd0fuoaQxU45-6BNdixmRrCr3fAX30Ckgm3PLg/exec",
+      ADMIN_KEY: "GYM2026SECURE",
+      DASHBOARD_PIN: "1234",
+      SCANNER_URL: "./scanner.html"
+    };
+
+    let allMembers = [];
+    let currentFilter = "all";
+    let selectedMemberForRenew = null;
+
+    document.getElementById("loginGymTitle").textContent = CONFIG.GYM_NAME;
+    document.getElementById("navGymTitle").textContent = CONFIG.GYM_NAME + " — Admin Dashboard";
+    document.getElementById("scannerLinkBtn").href = CONFIG.SCANNER_URL;
+
+    function checkSession() {
+      if (sessionStorage.getItem("gym_dash_unlocked") === "yes") {
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("appWrap").style.display = "block";
+        fetchMembers();
+      }
+    }
+
+    document.getElementById("loginBtn").addEventListener("click", () => {
+      const val = document.getElementById("passcodeInput").value.trim();
+      if (val === CONFIG.DASHBOARD_PIN) {
+        sessionStorage.setItem("gym_dash_unlocked", "yes");
+        document.getElementById("loginErr").style.display = "none";
+        checkSession();
+      } else {
+        document.getElementById("loginErr").style.display = "block";
+      }
+    });
+
+    document.getElementById("passcodeInput").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") document.getElementById("loginBtn").click();
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      sessionStorage.removeItem("gym_dash_unlocked");
+      location.reload();
+    });
+
+    function getMemberStatus(expiryDateStr, paymentStatusStr) {
+      if (!expiryDateStr) {
+        const isPaid = String(paymentStatusStr || "").toLowerCase() === "paid";
+        return { code: isPaid ? "active" : "expired", label: isPaid ? "Paid / Active" : "Expired" };
+      }
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const exp = new Date(expiryDateStr + "T00:00:00");
+      if (isNaN(exp)) return { code: "active", label: "Active" };
+
+      const diffDays = Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
+      if (diffDays < 0) return { code: "expired", label: "Expired" };
+      if (diffDays <= 5) return { code: "soon", label: `Expiring (${diffDays}d)` };
+      return { code: "active", label: "Active" };
+    }
+
+    function getOffsetDate(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
+    }
+
+    async function fetchMembers() {
+      const tbody = document.getElementById("membersTbody");
+      tbody.innerHTML = `<tr><td colspan="7" class="empty-state">Syncing live data from Google Sheet...</td></tr>`;
+
+      try {
+        const url = `${CONFIG.SCRIPT_URL}?action=getMembers&key=${encodeURIComponent(CONFIG.ADMIN_KEY)}`;
+        const res = await fetch(url);
+        const json = await res.json();
+        if (json.status === "success") {
+          allMembers = json.members || [];
+          updateStats();
+          renderTable();
+        } else {
+          tbody.innerHTML = `<tr><td colspan="7" class="empty-state">Error: ${escapeHtml(json.message)}</td></tr>`;
+        }
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">Failed to connect to Google Sheet API. Verify deployment access is set to "Anyone".</td></tr>`;
+      }
+    }
+
+    function updateStats() {
+      let active = 0, soon = 0, expired = 0, revenue = 0;
+      allMembers.forEach((m) => {
+        const st = getMemberStatus(m.expiryDate, m.paymentStatus);
+        if (st.code === "expired") expired++;
+        else if (st.code === "soon") { active++; soon++; }
+        else active++;
+        revenue += Number(m.amount) || 0;
+      });
+
+      document.getElementById("statTotal").textContent = allMembers.length;
+      document.getElementById("statActive").textContent = active;
+      document.getElementById("statSoon").textContent = soon;
+      document.getElementById("statExpired").textContent = expired;
+      document.getElementById("statRevenue").textContent = "₹" + revenue.toLocaleString("en-IN");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("membersTbody");
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+
+      const filtered = allMembers.filter((m) => {
+        const st = getMemberStatus(m.expiryDate, m.paymentStatus);
+        if (currentFilter === "active" && st.code === "expired") return false;
+        if (currentFilter === "soon" && st.code !== "soon") return false;
+        if (currentFilter === "expired" && st.code !== "expired") return false;
+
+        if (!query) return true;
+        return (
+          String(m.name || "").toLowerCase().includes(query) ||
+          String(m.memberId || "").toLowerCase().includes(query) ||
+          String(m.phone || "").toLowerCase().includes(query)
+        );
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">No matching members found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((m) => {
+        const st = getMemberStatus(m.expiryDate, m.paymentStatus);
+        const badgeClass = st.code === "expired" ? "badge-expired" : st.code === "soon" ? "badge-soon" : "badge-active";
+        const planShift = [m.plan, m.trainingTime].filter(Boolean).join(" • ");
+
+        return `
+          <tr>
+            <td><strong>${escapeHtml(m.memberId)}</strong></td>
+            <td>
+              <strong>${escapeHtml(m.name)}</strong><br/>
+              <span style="font-size:12px; color:#64748b;">${escapeHtml(m.phone)}</span>
+            </td>
+            <td>${escapeHtml(planShift || "-")}</td>
+            <td>${escapeHtml(m.expiryDate || "-")}</td>
+            <td><span class="badge ${badgeClass}">${escapeHtml(st.label)}</span></td>
+            <td><strong>₹${(Number(m.amount) || 0).toLocaleString("en-IN")}</strong></td>
+            <td>
+              <button class="action-btn renew" type="button" data-renew-id="${escapeHtml(m.memberId)}">Renew</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      document.querySelectorAll("[data-renew-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-renew-id");
+          openRenewModal(id);
+        });
+      });
+    }
+
+    function openRenewModal(memberId) {
+      const m = allMembers.find((item) => String(item.memberId) === String(memberId));
+      if (!m) return;
+      selectedMemberForRenew = m;
+      document.getElementById("renewMemberInfo").textContent = `${m.name} (ID: ${m.memberId}) • Current Expiry: ${m.expiryDate || "N/A"}`;
+      document.getElementById("renewExpiry").value = getOffsetDate(30);
+      document.getElementById("renewModal").style.display = "flex";
+    }
+
+    document.getElementById("cancelRenewBtn").addEventListener("click", () => {
+      document.getElementById("renewModal").style.display = "none";
+      selectedMemberForRenew = null;
+    });
+
+    document.getElementById("confirmRenewBtn").addEventListener("click", async () => {
+      if (!selectedMemberForRenew) return;
+      const newExpiry = document.getElementById("renewExpiry").value;
+      const addAmount = Number(document.getElementById("renewAmount").value) || 0;
+      const planName = document.getElementById("renewPlan").value;
+
+      if (!newExpiry) {
+        alert("Please select a new expiry date.");
+        return;
+      }
+
+      const btn = document.getElementById("confirmRenewBtn");
+      btn.textContent = "Saving...";
+      btn.disabled = true;
+
+      try {
+        const url = `${CONFIG.SCRIPT_URL}?action=renewMember&key=${encodeURIComponent(CONFIG.ADMIN_KEY)}&memberId=${encodeURIComponent(selectedMemberForRenew.memberId)}&newExpiry=${encodeURIComponent(newExpiry)}&addAmount=${addAmount}&planName=${encodeURIComponent(planName)}`;
+        const res = await fetch(url);
+        const json = await res.json();
+        if (json.status === "success") {
+          document.getElementById("renewModal").style.display = "none";
+          await fetchMembers();
+        } else {
+          alert("Error: " + json.message);
+        }
+      } catch (e) {
+        alert("Failed to update renewal.");
+      } finally {
+        btn.textContent = "Save Renewal";
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderTable);
+    document.getElementById("refreshBtn").addEventListener("click", fetchMembers);
+
+    document.querySelectorAll(".pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll(".pill").forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+        currentFilter = pill.getAttribute("data-filter");
+        renderTable();
+      });
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      if (!allMembers.length) return;
+      const headers = ["Registration_ID", "Name", "Phone", "Email", "Plan", "Training_Time", "Expiry_Date", "Payment_Status", "Price"];
+      const rows = allMembers.map((m) => [m.memberId, m.name, m.phone, m.email, m.plan, m.trainingTime, m.expiryDate, m.paymentStatus, m.amount]);
+      const csv = [headers, ...rows].map((r) => r.map((v) => `"${String(v || "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `gym_registrations_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    });
+
+    checkSession();
+  </script>
+</body>
+</html>
