@@ -19,6 +19,8 @@
       --green-text: #166534;
       --amber-bg: #fef3c7;
       --amber-text: #92400e;
+      --purple-bg: #f3e8ff;
+      --purple-text: #6b21a8;
       --red-bg: #fee2e2;
       --red-text: #991b1b;
     }
@@ -151,7 +153,7 @@
     /* KPI Stats */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 14px;
       margin-bottom: 20px;
     }
@@ -171,8 +173,8 @@
       width: 4px;
       background: var(--accent, #2563eb);
     }
-    .stat-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
-    .stat-value { font-size: 24px; font-weight: 800; margin-top: 6px; color: var(--navy); }
+    .stat-label { font-size: 11.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+    .stat-value { font-size: 23px; font-weight: 800; margin-top: 6px; color: var(--navy); }
     .stat-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
 
     /* Controls Bar */
@@ -243,6 +245,7 @@
       font-weight: 700;
     }
     .badge-active { background: var(--green-bg); color: var(--green-text); }
+    .badge-pending { background: var(--purple-bg); color: var(--purple-text); }
     .badge-soon { background: var(--amber-bg); color: var(--amber-text); }
     .badge-expired { background: var(--red-bg); color: var(--red-text); }
 
@@ -336,7 +339,12 @@
         <div class="stat-card" style="--accent:#16a34a;">
           <div class="stat-label">Active Passes</div>
           <div class="stat-value" id="statActive">0</div>
-          <div class="stat-sub">Valid gym access</div>
+          <div class="stat-sub">Paid & valid access</div>
+        </div>
+        <div class="stat-card" style="--accent:#9333ea;">
+          <div class="stat-label">Pending Payment</div>
+          <div class="stat-value" id="statPending">0</div>
+          <div class="stat-sub">Awaiting payment</div>
         </div>
         <div class="stat-card" style="--accent:#d97706;">
           <div class="stat-label">Expiring Soon</div>
@@ -349,9 +357,9 @@
           <div class="stat-sub">Renewal required</div>
         </div>
         <div class="stat-card" style="--accent:#0284c7;">
-          <div class="stat-label">Total Revenue</div>
+          <div class="stat-label">Collected Revenue</div>
           <div class="stat-value" id="statRevenue">₹0</div>
-          <div class="stat-sub">Recorded membership fees</div>
+          <div class="stat-sub">Paid memberships only</div>
         </div>
       </section>
 
@@ -363,6 +371,7 @@
         <div class="filter-pills">
           <button class="pill active" data-filter="all">All</button>
           <button class="pill" data-filter="active">Active</button>
+          <button class="pill" data-filter="pending">Pending</button>
           <button class="pill" data-filter="soon">Expiring Soon</button>
           <button class="pill" data-filter="expired">Expired</button>
         </div>
@@ -378,7 +387,7 @@
               <th>Plan & Shift</th>
               <th>Valid Till</th>
               <th>Status</th>
-              <th>Paid</th>
+              <th>Fee</th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -396,7 +405,7 @@
   <!-- Renew Modal -->
   <div id="renewModal" class="modal-backdrop">
     <div class="modal">
-      <h3>Renew Membership</h3>
+      <h3>Renew / Mark Paid</h3>
       <div id="renewMemberInfo" style="font-size:12.5px; color:#475569; margin-bottom:8px;"></div>
       <label for="renewPlan">Plan Name</label>
       <select id="renewPlan">
@@ -408,11 +417,11 @@
       </select>
       <label for="renewExpiry">New Expiry Date</label>
       <input type="date" id="renewExpiry" />
-      <label for="renewAmount">Additional Fee Paid (₹)</label>
+      <label for="renewAmount">Fee Received (₹)</label>
       <input type="number" id="renewAmount" value="1999" min="0" />
       <div class="modal-actions">
         <button id="cancelRenewBtn" class="action-btn" type="button">Cancel</button>
-        <button id="confirmRenewBtn" class="action-btn renew" type="button">Save Renewal</button>
+        <button id="confirmRenewBtn" class="action-btn renew" type="button">Save & Activate</button>
       </div>
     </div>
   </div>
@@ -493,19 +502,32 @@
     });
 
     function getMemberStatus(expiryDateStr, paymentStatusStr) {
-      if (!expiryDateStr) {
-        const isPaid = String(paymentStatusStr || "").toLowerCase() === "paid";
-        return { code: isPaid ? "active" : "expired", label: isPaid ? "Paid / Active" : "Expired" };
+      const payStat = String(paymentStatusStr || "").trim().toLowerCase();
+
+      // ১. যদি Sheet-এ Payment_Status "Pending" থাকে, তবে আগে Pending দেখাবে
+      if (payStat === "pending" || payStat === "unpaid" || payStat === "created") {
+        return { code: "pending", label: "Pending Payment", isPaid: false };
       }
+
+      // ২. যদি Payment_Status সরাসরি "Expired" লেখা থাকে
+      if (payStat === "expired") {
+        return { code: "expired", label: "Expired", isPaid: true };
+      }
+
+      // ৩. এবার Expiry_Date চেক করবে
+      if (!expiryDateStr) {
+        return { code: "active", label: "Active", isPaid: true };
+      }
+
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       const exp = new Date(expiryDateStr + "T00:00:00");
-      if (isNaN(exp)) return { code: "active", label: "Active" };
+      if (isNaN(exp)) return { code: "active", label: "Active", isPaid: true };
 
       const diffDays = Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
-      if (diffDays < 0) return { code: "expired", label: "Expired" };
-      if (diffDays <= 5) return { code: "soon", label: `Expiring (${diffDays}d)` };
-      return { code: "active", label: "Active" };
+      if (diffDays < 0) return { code: "expired", label: "Expired", isPaid: true };
+      if (diffDays <= 5) return { code: "soon", label: `Expiring (${diffDays}d)`, isPaid: true };
+      return { code: "active", label: "Active", isPaid: true };
     }
 
     function getOffsetDate(days) {
@@ -533,7 +555,7 @@
 
           if (silent && prevCount > 0 && incoming.length > prevCount) {
             const added = incoming.length - prevCount;
-            showToast(`${added} new member registration${added > 1 ? "s" : ""} synced automatically!`);
+            showToast(`${added} new registration${added > 1 ? "s" : ""} synced!`);
           }
 
           allMembers = incoming;
@@ -555,17 +577,27 @@
     }
 
     function updateStats() {
-      let active = 0, soon = 0, expired = 0, revenue = 0;
+      let active = 0, pending = 0, soon = 0, expired = 0, revenue = 0;
       allMembers.forEach((m) => {
         const st = getMemberStatus(m.expiryDate, m.paymentStatus);
-        if (st.code === "expired") expired++;
-        else if (st.code === "soon") { active++; soon++; }
-        else active++;
-        revenue += Number(m.amount) || 0;
+        if (st.code === "pending") {
+          pending++;
+        } else if (st.code === "expired") {
+          expired++;
+          revenue += Number(m.amount) || 0;
+        } else if (st.code === "soon") {
+          active++;
+          soon++;
+          revenue += Number(m.amount) || 0;
+        } else {
+          active++;
+          revenue += Number(m.amount) || 0;
+        }
       });
 
       document.getElementById("statTotal").textContent = allMembers.length;
       document.getElementById("statActive").textContent = active;
+      document.getElementById("statPending").textContent = pending;
       document.getElementById("statSoon").textContent = soon;
       document.getElementById("statExpired").textContent = expired;
       document.getElementById("statRevenue").textContent = "₹" + revenue.toLocaleString("en-IN");
@@ -585,7 +617,8 @@
 
       const filtered = allMembers.filter((m) => {
         const st = getMemberStatus(m.expiryDate, m.paymentStatus);
-        if (currentFilter === "active" && st.code === "expired") return false;
+        if (currentFilter === "active" && st.code !== "active" && st.code !== "soon") return false;
+        if (currentFilter === "pending" && st.code !== "pending") return false;
         if (currentFilter === "soon" && st.code !== "soon") return false;
         if (currentFilter === "expired" && st.code !== "expired") return false;
 
@@ -604,8 +637,16 @@
 
       tbody.innerHTML = filtered.map((m) => {
         const st = getMemberStatus(m.expiryDate, m.paymentStatus);
-        const badgeClass = st.code === "expired" ? "badge-expired" : st.code === "soon" ? "badge-soon" : "badge-active";
+        const badgeClass =
+          st.code === "pending"
+            ? "badge-pending"
+            : st.code === "expired"
+            ? "badge-expired"
+            : st.code === "soon"
+            ? "badge-soon"
+            : "badge-active";
         const planShift = [m.plan, m.trainingTime].filter(Boolean).join(" • ");
+        const btnLabel = st.code === "pending" ? "Mark Paid" : "Renew";
 
         return `
           <tr>
@@ -619,7 +660,7 @@
             <td><span class="badge ${badgeClass}">${escapeHtml(st.label)}</span></td>
             <td><strong>₹${(Number(m.amount) || 0).toLocaleString("en-IN")}</strong></td>
             <td>
-              <button class="action-btn renew" type="button" data-renew-id="${escapeHtml(m.memberId)}">Renew</button>
+              <button class="action-btn renew" type="button" data-renew-id="${escapeHtml(m.memberId)}">${btnLabel}</button>
             </td>
           </tr>
         `;
@@ -637,8 +678,10 @@
       const m = allMembers.find((item) => String(item.memberId) === String(memberId));
       if (!m) return;
       selectedMemberForRenew = m;
-      document.getElementById("renewMemberInfo").textContent = `${m.name} (ID: ${m.memberId}) • Current Expiry: ${m.expiryDate || "N/A"}`;
-      document.getElementById("renewExpiry").value = getOffsetDate(30);
+      const st = getMemberStatus(m.expiryDate, m.paymentStatus);
+      document.getElementById("renewMemberInfo").textContent = `${m.name} (ID: ${m.memberId}) • Status: ${st.label}`;
+      document.getElementById("renewExpiry").value = m.expiryDate || getOffsetDate(30);
+      document.getElementById("renewAmount").value = st.code === "pending" ? 0 : 1999;
       document.getElementById("renewModal").style.display = "flex";
     }
 
@@ -654,7 +697,7 @@
       const planName = document.getElementById("renewPlan").value;
 
       if (!newExpiry) {
-        alert("Please select a new expiry date.");
+        alert("Please select an expiry date.");
         return;
       }
 
@@ -669,14 +712,14 @@
         if (json.status === "success") {
           document.getElementById("renewModal").style.display = "none";
           await fetchMembers(true);
-          showToast("Membership renewed successfully!");
+          showToast("Status updated to Paid / Active!");
         } else {
           alert("Error: " + json.message);
         }
       } catch (e) {
-        alert("Failed to update renewal.");
+        alert("Failed to update status.");
       } finally {
-        btn.textContent = "Save Renewal";
+        btn.textContent = "Save & Activate";
         btn.disabled = false;
       }
     });
