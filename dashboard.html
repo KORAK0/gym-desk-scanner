@@ -92,7 +92,25 @@
       gap: 12px;
     }
     .brand h2 { margin: 0; font-size: 19px; font-weight: 700; }
-    .brand span { font-size: 12px; color: #bae6fd; }
+    .brand-sub { display: flex; align-items: center; gap: 10px; margin-top: 4px; font-size: 12px; color: #bae6fd; }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(34, 197, 94, 0.2);
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      color: #bbf7d0;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+    }
     .nav-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn {
       padding: 8px 13px;
@@ -110,6 +128,22 @@
     .btn-light:hover { background: rgba(255, 255, 255, 0.24); }
     .btn-primary { background: #38bdf8; color: #0f172a; }
     .btn-primary:hover { background: #7dd3fc; }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #ffffff;
+      border-left: 4px solid #38bdf8;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      display: none;
+      z-index: 60;
+    }
 
     /* Main Container */
     .container { max-width: 1220px; margin: 22px auto; padding: 0 18px; }
@@ -277,12 +311,15 @@
   <div id="appWrap" style="display:none;">
     <header class="navbar">
       <div class="brand">
-        <h2 id="navGymTitle">IronPulse Fitness — Admin Dashboard</h2>
-        <span>Live Member Sync • Digital QR Pass & Front-Desk Control</span>
+        <h2 id="navGymTitle">Gym_Registrations — Admin Dashboard</h2>
+        <div class="brand-sub">
+          <span class="live-pill"><span class="live-dot"></span> Auto-Sync On (15s)</span>
+          <span id="lastSyncText">Syncing...</span>
+        </div>
       </div>
       <div class="nav-actions">
-        <a id="scannerLinkBtn" href="./scanner.html" target="_blank" class="btn btn-primary">Open Live Scanner</a>
-        <button id="refreshBtn" class="btn btn-light" type="button">Refresh Data</button>
+        <a id="scannerLinkBtn" href="./index.html" target="_blank" class="btn btn-primary">Open Live Scanner</a>
+        <button id="refreshBtn" class="btn btn-light" type="button">Refresh Now</button>
         <button id="exportCsvBtn" class="btn btn-light" type="button">Export CSV</button>
         <button id="logoutBtn" class="btn btn-light" type="button">Lock</button>
       </div>
@@ -353,6 +390,9 @@
     </main>
   </div>
 
+  <!-- Toast -->
+  <div id="toastEl" class="toast"></div>
+
   <!-- Renew Modal -->
   <div id="renewModal" class="modal-backdrop">
     <div class="modal">
@@ -379,26 +419,49 @@
 
   <script>
     const CONFIG = {
-  GYM_NAME: "Gym_Registrations",
-  SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzlNPvMb_eQvOG3dh2X897c3HUlQABUTd0fuoaQxU45-6BNdixmRrCr3fAX30Ckgm3PLg/exec",
-  ADMIN_KEY: "GYM2026SECURE",
-  DASHBOARD_PIN: "1234",
-  SCANNER_URL: "./index.html"
-};
+      GYM_NAME: "Gym_Registrations",
+      SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzlNPvMb_eQvOG3dh2X897c3HUlQABUTd0fuoaQxU45-6BNdixmRrCr3fAX30Ckgm3PLg/exec",
+      ADMIN_KEY: "GYM2026SECURE",
+      DASHBOARD_PIN: "1234",
+      SCANNER_URL: "./index.html",
+      AUTO_SYNC_SECONDS: 15
+    };
 
     let allMembers = [];
     let currentFilter = "all";
     let selectedMemberForRenew = null;
+    let autoSyncTimer = null;
+    let isFetching = false;
 
     document.getElementById("loginGymTitle").textContent = CONFIG.GYM_NAME;
     document.getElementById("navGymTitle").textContent = CONFIG.GYM_NAME + " — Admin Dashboard";
     document.getElementById("scannerLinkBtn").href = CONFIG.SCANNER_URL;
 
+    function showToast(msg) {
+      const el = document.getElementById("toastEl");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(el._hideTimer);
+      el._hideTimer = setTimeout(() => {
+        el.style.display = "none";
+      }, 4000);
+    }
+
+    function startAutoSync() {
+      if (autoSyncTimer) clearInterval(autoSyncTimer);
+      autoSyncTimer = setInterval(() => {
+        if (!document.hidden && sessionStorage.getItem("gym_dash_unlocked") === "yes") {
+          fetchMembers(true);
+        }
+      }, CONFIG.AUTO_SYNC_SECONDS * 1000);
+    }
+
     function checkSession() {
       if (sessionStorage.getItem("gym_dash_unlocked") === "yes") {
         document.getElementById("loginScreen").style.display = "none";
         document.getElementById("appWrap").style.display = "block";
-        fetchMembers();
+        fetchMembers(false);
+        startAutoSync();
       }
     }
 
@@ -419,7 +482,14 @@
 
     document.getElementById("logoutBtn").addEventListener("click", () => {
       sessionStorage.removeItem("gym_dash_unlocked");
+      if (autoSyncTimer) clearInterval(autoSyncTimer);
       location.reload();
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && sessionStorage.getItem("gym_dash_unlocked") === "yes") {
+        fetchMembers(true);
+      }
     });
 
     function getMemberStatus(expiryDateStr, paymentStatusStr) {
@@ -444,23 +514,43 @@
       return d.toISOString().slice(0, 10);
     }
 
-    async function fetchMembers() {
+    async function fetchMembers(silent = false) {
+      if (isFetching) return;
+      isFetching = true;
+
       const tbody = document.getElementById("membersTbody");
-      tbody.innerHTML = `<tr><td colspan="7" class="empty-state">Syncing live data from Google Sheet...</td></tr>`;
+      if (!silent) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">Syncing live data from Google Sheet...</td></tr>`;
+      }
 
       try {
-        const url = `${CONFIG.SCRIPT_URL}?action=getMembers&key=${encodeURIComponent(CONFIG.ADMIN_KEY)}`;
+        const url = `${CONFIG.SCRIPT_URL}?action=getMembers&key=${encodeURIComponent(CONFIG.ADMIN_KEY)}&_t=${Date.now()}`;
         const res = await fetch(url);
         const json = await res.json();
         if (json.status === "success") {
-          allMembers = json.members || [];
+          const incoming = json.members || [];
+          const prevCount = allMembers.length;
+
+          if (silent && prevCount > 0 && incoming.length > prevCount) {
+            const added = incoming.length - prevCount;
+            showToast(`${added} new member registration${added > 1 ? "s" : ""} synced automatically!`);
+          }
+
+          allMembers = incoming;
           updateStats();
           renderTable();
-        } else {
+
+          const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+          document.getElementById("lastSyncText").textContent = `Last synced: ${nowTime}`;
+        } else if (!silent) {
           tbody.innerHTML = `<tr><td colspan="7" class="empty-state">Error: ${escapeHtml(json.message)}</td></tr>`;
         }
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="7" class="empty-state">Failed to connect to Google Sheet API. Verify deployment access is set to "Anyone".</td></tr>`;
+        if (!silent) {
+          tbody.innerHTML = `<tr><td colspan="7" class="empty-state">Failed to connect to Google Sheet API. Verify deployment access is set to "Anyone".</td></tr>`;
+        }
+      } finally {
+        isFetching = false;
       }
     }
 
@@ -578,7 +668,8 @@
         const json = await res.json();
         if (json.status === "success") {
           document.getElementById("renewModal").style.display = "none";
-          await fetchMembers();
+          await fetchMembers(true);
+          showToast("Membership renewed successfully!");
         } else {
           alert("Error: " + json.message);
         }
@@ -591,7 +682,7 @@
     });
 
     document.getElementById("searchInput").addEventListener("input", renderTable);
-    document.getElementById("refreshBtn").addEventListener("click", fetchMembers);
+    document.getElementById("refreshBtn").addEventListener("click", () => fetchMembers(false));
 
     document.querySelectorAll(".pill").forEach((pill) => {
       pill.addEventListener("click", () => {
